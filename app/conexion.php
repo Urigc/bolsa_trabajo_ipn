@@ -13,9 +13,9 @@ final class Conexion
 {
     private const SERVIDOR = 'localhost';
     private const PUERTO = 3306;
-    private const BASE_DATOS = 'db_equipoweb07';
-    private const USUARIO = 'equipoweb07';
-    private const CONTRASENA = '6RpUqxWnhFTq';
+    private const BASE_DATOS = '';
+    private const USUARIO = '';
+    private const CONTRASENA = '';
     private const CHARSET = 'utf8mb4';
 
     private static ?self $instancia = null;
