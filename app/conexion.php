@@ -12,7 +12,7 @@ use Throwable;
 final class Conexion
 {
     private const SERVIDOR = 'localhost';
-    private const PUERTO = 3306;
+    private const PUERTO = 5432;
     private const BASE_DATOS = '';
     private const USUARIO = '';
     private const CONTRASENA = '';
@@ -25,11 +25,10 @@ final class Conexion
     private function __construct()
     {
         $dsn = sprintf(
-            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+            'pgsql:host=%s;port=%d;dbname=%s;sslmode=require',
             getenv('NEXO_DB_HOST') ?: self::SERVIDOR,
             (int) (getenv('NEXO_DB_PUERTO') ?: self::PUERTO),
-            getenv('NEXO_DB_NOMBRE') ?: self::BASE_DATOS,
-            self::CHARSET
+            getenv('NEXO_DB_NOMBRE') ?: self::BASE_DATOS
         );
 
         $this->pdo = new PDO(
@@ -76,7 +75,7 @@ final class Conexion
 
     public function ultimoId(): int
     {
-        return (int) $this->pdo->lastInsertId();
+        return (int) $this->pdo->query('SELECT lastval()')->fetchColumn();
     }
 
     public function transaccion(callable $operacion): mixed
@@ -108,17 +107,21 @@ final class Conexion
 
     public static function esReglaNegocio(PDOException $error): bool
     {
-        return ($error->errorInfo[0] ?? '') === '45000';
+        return in_array($error->errorInfo[0] ?? '', ['45000', 'P0001'], true);
     }
 
     public static function esDuplicado(PDOException $error): bool
     {
-        return (int) ($error->errorInfo[1] ?? 0) === 1062;
+        return ($error->errorInfo[0] ?? '') === '23505';
     }
 
     public static function mensajeError(PDOException $error): string
     {
-        return (string) ($error->errorInfo[2] ?? 'La base de datos rechazó la operación.');
+        $linea = strtok((string) ($error->errorInfo[2] ?? ''), "\n");
+    
+        return $linea === false || $linea === ''
+            ? 'La base de datos rechazó la operación.'
+            : (string) preg_replace('/^ERROR:\s*/', '', $linea);
     }
 
     private function preparar(string $sql, array $parametros): PDOStatement
