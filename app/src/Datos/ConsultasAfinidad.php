@@ -13,9 +13,9 @@ final class ConsultasAfinidad
                     (0.60 * t.habilidades_coincidentes / NULLIF(t.total_habilidades_vacante, 0)
                      + 0.40 * t.tecnologias_coincidentes / NULLIF(t.total_tecnologias_vacante, 0)) * 100
                 WHEN t.total_habilidades_vacante > 0 THEN
-                    t.habilidades_coincidentes / NULLIF(t.total_habilidades_vacante, 0) * 100
+                    t.habilidades_coincidentes::numeric / NULLIF(t.total_habilidades_vacante, 0) * 100
                 WHEN t.total_tecnologias_vacante > 0 THEN
-                    t.tecnologias_coincidentes / NULLIF(t.total_tecnologias_vacante, 0) * 100
+                    t.tecnologias_coincidentes::numeric / NULLIF(t.total_tecnologias_vacante, 0) * 100
                 ELSE 0
             END, 2) AS DECIMAL(5,2))
         SQL;
