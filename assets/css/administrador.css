@@ -1,0 +1,40 @@
+#herramientas {
+  padding-block: 0 var(--espacio-4);
+}
+
+#herramientas form {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
+  align-items: end;
+  gap: var(--espacio-3);
+}
+
+#tabla {
+  display: grid;
+  gap: var(--espacio-4);
+  padding-top: 0;
+}
+
+#tabla > .panel {
+  margin: 0;
+  overflow-x: auto;
+}
+
+#tabla table {
+  min-width: 46rem;
+}
+
+#cobertura {
+  padding-block: 0 var(--espacio-5);
+}
+
+#cobertura .metricas dd:has(meter) {
+  margin-top: var(--espacio-2);
+}
+
+@media (max-width: 48rem) {
+  #herramientas form {
+    grid-auto-flow: row;
+  }
+}
