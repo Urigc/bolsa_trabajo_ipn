@@ -97,11 +97,11 @@ final class ArchivoServicio
 
     private function solicitar(string $metodo, string $ruta, string $cuerpo, string $tipo): array
     {
-        $cabeceras = ['apikey: ' . $this->llave, 'Content-Type: ' . $tipo];
-
-        if (str_starts_with($this->llave, 'eyJ')) {
-            $cabeceras[] = 'Authorization: Bearer ' . $this->llave;
-        }
+        $cabeceras = [
+            'apikey: ' . $this->llave,
+            'Authorization: Bearer ' . $this->llave,
+            'Content-Type: ' . $tipo,
+        ];
 
         $curl = curl_init($this->origen . '/storage/v1' . $ruta);
         curl_setopt_array($curl, [
