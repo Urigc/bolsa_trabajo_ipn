@@ -106,7 +106,8 @@ final class AcademicoRepositorio extends Repositorio
 
         return $this->bd->consultar(
             'SELECT ua.id, ua.nombre, ua.siglas, ua.anio_fundacion, ua.ubicacion, ua.activo,
-                    COUNT(*) FILTER (WHERE c.activo = 1) AS carreras_activas
+                    COUNT(*) FILTER (WHERE c.activo = 1) AS carreras_activas,
+                    COUNT(c.id) AS total_carreras
                FROM unidades_academicas ua
                LEFT JOIN carreras c ON c.unidad_id = ua.id
               WHERE ' . implode(' AND ', $condiciones) . '
