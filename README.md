@@ -109,17 +109,6 @@ La VM Debian se conserva como entorno de desarrollo y como respaldo de la entreg
    ```sql
    SELECT tgname, tgrelid::regclass FROM pg_trigger WHERE NOT tgisinternal;
    ```
-5. **Revisión posterior.** Al probar cada pantalla aparecieron errores que no se ven al migrar solo los datos. Todos fueron del código, no de Supabase:
-   - Un paréntesis faltante en una consulta de completitud del perfil.
-   - `SUM()` y `INTERVAL` de MySQL en el resumen de empresa.
-   - Una columna (`total_carreras`) que la vista pedía y la consulta ya no devolvía.
-
-> **Lección:** migrar una base no termina cuando los datos están cargados. Hay que **recorrer todas las pantallas de todos los roles** y revisar el log de Render.
-
-**Pendientes de verificar al migrar datos de ejemplo:**
-- Las **secuencias** de los identificadores deben quedar después del mayor `id` importado; si no, un registro nuevo falla con `23505`. Se ajustan con `setval(pg_get_serial_sequence('tabla','id'), (SELECT MAX(id) FROM tabla))`.
-- Las restricciones `CHECK` del esquema original deben existir también en PostgreSQL.
-
 ---
 
 ## 5. Paso 3: de la carpeta `cargas/` a Supabase Storage
