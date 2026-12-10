@@ -164,9 +164,9 @@ final class PostulacionRepositorio extends Repositorio
     {
         return $this->bd->ejecutar(
             "UPDATE postulaciones p
-               JOIN vacantes v ON v.id = p.vacante_id
-                SET p.estatus = :estatus
-              WHERE p.id = :id AND v.empresa_id = :empresa_id AND p.estatus <> 'RETIRADA'",
+                SET estatus = :estatus
+            FROM vacantes v
+            WHERE v.id = p.vacante_id AND p.id = :id AND v.empresa_id = :empresa_id AND p.estatus <> 'RETIRADA'",
             ['estatus' => $estatus, 'id' => $postulacionId, 'empresa_id' => $empresaId]
         );
     }

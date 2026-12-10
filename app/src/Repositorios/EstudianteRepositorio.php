@@ -15,8 +15,8 @@ final class EstudianteRepositorio extends Repositorio
                 (usuario_id, unidad_id, carrera_id, nombre, apellidos, fecha_nacimiento, sexo, telefono, no_boleta, semestre_actual)
              SELECT :usuario_id, c.unidad_id, c.id, :nombre, :apellidos, :fecha_nacimiento, :sexo, :telefono, :no_boleta, :semestre_actual
                FROM carreras c
-               JOIN unidades_academicas ua ON ua.id = c.unidad_id AND ua.activo
-              WHERE c.id = :carrera_id AND c.activo',
+               JOIN unidades_academicas ua ON ua.id = c.unidad_id AND ua.activo = 1
+              WHERE c.id = :carrera_id AND c.activo = 1',
             [
                 'usuario_id' => $usuarioId,
                 'nombre' => $datos['nombre'],
@@ -154,7 +154,7 @@ final class EstudianteRepositorio extends Repositorio
     {
         return $this->bd->ejecutar(
             'INSERT INTO estudiante_habilidades (estudiante_id, habilidad_id, nivel_dominio)
-            SELECT CAST(:estudiante_id AS integer), id, CAST(:nivel AS integer) FROM catalogo_habilidades WHERE id = :habilidad_id AND activo
+            SELECT CAST(:estudiante_id AS bigint), id, CAST(:nivel AS smallint) FROM catalogo_habilidades WHERE id = :habilidad_id AND activo = 1
             ON CONFLICT (estudiante_id, habilidad_id) DO UPDATE SET nivel_dominio = EXCLUDED.nivel_dominio',
             ['estudiante_id' => $estudianteId, 'nivel' => $nivel, 'habilidad_id' => $habilidadId]
         );
@@ -180,7 +180,7 @@ final class EstudianteRepositorio extends Repositorio
             [$marcadores, $parametros] = Conexion::marcadores('t', $tecnologias);
             $bd->ejecutar(
                 "INSERT INTO estudiante_tecnologias (estudiante_id, tecnologia_id)
-                 SELECT CAST(:estudiante_id AS integer), id FROM catalogo_tecnologias WHERE activo AND id IN ({$marcadores})",
+                 SELECT CAST(:estudiante_id AS bigint), id FROM catalogo_tecnologias WHERE activo = 1 AND id IN ({$marcadores})",
                 ['estudiante_id' => $estudianteId] + $parametros
             );
         });

@@ -129,6 +129,7 @@ final class Conexion
         $sentencia = $this->pdo->prepare($sql);
 
         foreach ($parametros as $nombre => $valor) {
+            $valor = is_bool($valor) ? (int) $valor : $valor;
             $sentencia->bindValue(is_int($nombre) ? $nombre + 1 : ':' . ltrim($nombre, ':'), $valor, match (true) {
                 is_int($valor) => PDO::PARAM_INT,
                 is_bool($valor) => PDO::PARAM_BOOL,

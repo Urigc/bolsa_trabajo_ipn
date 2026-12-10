@@ -72,12 +72,12 @@ final class ConsultasAfinidad
                 ) THEN 1 ELSE 0 END AS ya_postulado,
                 %CONTEOS%
             FROM perfiles_estudiante pe
-            JOIN usuarios u ON u.id = pe.usuario_id AND u.activo
+            JOIN usuarios u ON u.id = pe.usuario_id AND u.activo = 1
             JOIN carreras c ON c.id = pe.carrera_id
             JOIN vacantes v ON v.estado_vacante = 'ABIERTA'
             JOIN areas_conocimiento ac ON ac.id = v.area_id
             JOIN perfiles_empresa em ON em.id = v.empresa_id
-            JOIN usuarios ue ON ue.id = em.usuario_id AND ue.activo
+            JOIN usuarios ue ON ue.id = em.usuario_id AND ue.activo = 1
             WHERE pe.id = :estudiante_id
         ) AS t
         SQL;
@@ -147,9 +147,9 @@ final class ConsultasAfinidad
                 %CONTEOS%
             FROM vacantes v
             JOIN perfiles_empresa em ON em.id = v.empresa_id
-            JOIN usuarios ue ON ue.id = em.usuario_id AND ue.activo
+            JOIN usuarios ue ON ue.id = em.usuario_id AND ue.activo = 1
             CROSS JOIN perfiles_estudiante pe
-            JOIN usuarios u ON u.id = pe.usuario_id AND u.activo
+            JOIN usuarios u ON u.id = pe.usuario_id AND u.activo = 1
             JOIN unidades_academicas ua ON ua.id = pe.unidad_id
             JOIN carreras c ON c.id = pe.carrera_id
             WHERE v.id = :vacante_id
@@ -164,11 +164,11 @@ final class ConsultasAfinidad
 
     public const RESUMEN_ADMINISTRATIVO = <<<'SQL'
         SELECT
-            (SELECT COUNT(*) FROM unidades_academicas WHERE activo) AS total_unidades_activas,
+            (SELECT COUNT(*) FROM unidades_academicas WHERE activo = 1) AS total_unidades_activas,
             (SELECT COUNT(*) FROM carreras) AS total_carreras,
             (SELECT COUNT(*) FROM perfiles_estudiante) AS total_estudiantes,
             (SELECT COUNT(*) FROM perfiles_empresa) AS total_empresas,
-            (SELECT COUNT(*) FROM perfiles_empresa WHERE validada_admin) AS total_empresas_validadas,
+            (SELECT COUNT(*) FROM perfiles_empresa WHERE validada_admin = 1) AS total_empresas_validadas,
             (SELECT COUNT(*) FROM vacantes WHERE estado_vacante = 'ABIERTA') AS total_vacantes_abiertas,
             (SELECT COUNT(*) FROM postulaciones) AS total_postulaciones
         SQL;

@@ -17,7 +17,7 @@ final class CatalogoRepositorio extends Repositorio
             'SELECT ch.id, ch.nombre, ac.nombre AS nombre_area
                FROM catalogo_habilidades ch
                JOIN areas_conocimiento ac ON ac.id = ch.area_id
-              WHERE ch.activo
+              WHERE ch.activo = 1
               ORDER BY ac.id, ch.nombre'
         ), 'nombre_area');
     }
@@ -27,7 +27,7 @@ final class CatalogoRepositorio extends Repositorio
         return self::agrupar($this->bd->consultar(
             "SELECT id, nombre, COALESCE(categoria, 'Otras') AS categoria
                FROM catalogo_tecnologias
-              WHERE activo
+              WHERE activo = 1
               ORDER BY categoria IS NULL, categoria, nombre"
         ), 'categoria');
     }
@@ -35,15 +35,11 @@ final class CatalogoRepositorio extends Repositorio
     public function coberturaAreas(): array
     {
         return $this->bd->consultar(
-            'SELECT 
-                ac.id, 
-                ac.nombre, 
-                COUNT(*) FILTER (WHERE ch.activo) AS activas, 
-                COUNT(ch.id) AS total
-            FROM areas_conocimiento ac
-            LEFT JOIN catalogo_habilidades ch ON ch.area_id = ac.id
-            GROUP BY ac.id, ac.nombre
-            ORDER BY ac.id'
+            'SELECT ac.id, ac.nombre, COUNT(*) FILTER (WHERE ch.activo = 1) AS activas, COUNT(ch.id) AS total
+               FROM areas_conocimiento ac
+               LEFT JOIN catalogo_habilidades ch ON ch.area_id = ac.id
+              GROUP BY ac.id, ac.nombre
+              ORDER BY ac.id'
         );
     }
 

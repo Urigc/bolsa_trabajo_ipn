@@ -25,9 +25,9 @@ final class AdministracionRepositorio extends Repositorio
         }
 
         $condiciones[] = match ($estado) {
-            'pendientes' => 'NOT em.validada_admin',
-            'validadas' => 'em.validada_admin',
-            'suspendidas' => 'NOT u.activo',
+            'pendientes' => 'em.validada_admin = 0',
+            'validadas' => 'em.validada_admin = 1',
+            'suspendidas' => 'u.activo = 0',
             default => '1 = 1',
         };
 
@@ -47,9 +47,9 @@ final class AdministracionRepositorio extends Repositorio
     {
         return $this->bd->consultarFila(
             'SELECT COUNT(*) AS todas,
-                    COUNT(*) FILTER (WHERE NOT em.validada_admin) AS pendientes,
-                    COUNT(*) FILTER (WHERE em.validada_admin) AS validadas,
-                    COUNT(*) FILTER (WHERE NOT u.activo) AS suspendidas
+                    COUNT(*) FILTER (WHERE em.validada_admin = 0) AS pendientes,
+                    COUNT(*) FILTER (WHERE em.validada_admin = 1) AS validadas,
+                    COUNT(*) FILTER (WHERE u.activo = 0) AS suspendidas
                FROM perfiles_empresa em
                JOIN usuarios u ON u.id = em.usuario_id'
         ) ?? [];
@@ -66,7 +66,7 @@ final class AdministracionRepositorio extends Repositorio
     public function cambiarActivoEmpresa(int $empresaId, bool $activo): int
     {
         return $this->bd->ejecutar(
-            'UPDATE usuarios u JOIN perfiles_empresa em ON em.usuario_id = u.id SET u.activo = :activo WHERE em.id = :id',
+            'UPDATE usuarios SET activo = :activo WHERE id = (SELECT usuario_id FROM perfiles_empresa WHERE id = :id)',
             ['activo' => (int) $activo, 'id' => $empresaId]
         );
     }

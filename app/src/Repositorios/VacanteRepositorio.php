@@ -211,7 +211,7 @@ final class VacanteRepositorio extends Repositorio
                 [$marcadores, $parametros] = Conexion::marcadores('h', $habilidades);
                 $bd->ejecutar(
                     "INSERT INTO vacante_habilidades (vacante_id, habilidad_id, obligatoria)
-                     SELECT CAST(:vacante_id AS integer), id, TRUE FROM catalogo_habilidades WHERE activo AND id IN ({$marcadores})",
+                     SELECT CAST(:vacante_id AS bigint), id, 1 FROM catalogo_habilidades WHERE activo = 1 AND id IN ({$marcadores})",
                     ['vacante_id' => $vacanteId] + $parametros
                 );
             }
@@ -220,7 +220,7 @@ final class VacanteRepositorio extends Repositorio
                 [$marcadores, $parametros] = Conexion::marcadores('t', $tecnologias);
                 $bd->ejecutar(
                     "INSERT INTO vacante_tecnologias (vacante_id, tecnologia_id, obligatoria)
-                     SELECT CAST(:vacante_id AS integer), id, TRUE FROM catalogo_tecnologias WHERE activo AND id IN ({$marcadores})",
+                     SELECT CAST(:vacante_id AS bigint), id, 1 FROM catalogo_tecnologias WHERE activo = 1 AND id IN ({$marcadores})",
                     ['vacante_id' => $vacanteId] + $parametros
                 );
             }

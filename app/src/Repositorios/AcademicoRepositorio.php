@@ -14,10 +14,10 @@ final class AcademicoRepositorio extends Repositorio
                     (SELECT COUNT(*)
                        FROM vacantes v
                       WHERE v.estado_vacante = 'ABIERTA'
-                        AND v.area_id IN (SELECT c2.area_id FROM carreras c2 WHERE c2.unidad_id = ua.id AND c2.activo)) AS vacantes_afines
+                        AND v.area_id IN (SELECT c2.area_id FROM carreras c2 WHERE c2.unidad_id = ua.id AND c2.activo = 1)) AS vacantes_afines
                FROM unidades_academicas ua
-               LEFT JOIN carreras c ON c.unidad_id = ua.id AND c.activo
-              WHERE ua.activo
+               LEFT JOIN carreras c ON c.unidad_id = ua.id AND c.activo = 1
+              WHERE ua.activo = 1
               GROUP BY ua.id, ua.nombre, ua.siglas
               ORDER BY ua.siglas"
         );
@@ -29,7 +29,7 @@ final class AcademicoRepositorio extends Repositorio
             "SELECT c.id, c.nombre, CONCAT(ua.siglas, ', ', ua.nombre) AS unidad
                FROM carreras c
                JOIN unidades_academicas ua ON ua.id = c.unidad_id
-              WHERE c.activo AND ua.activo
+              WHERE c.activo = 1 AND ua.activo = 1
               ORDER BY ua.siglas, c.nombre"
         ), 'unidad');
     }
@@ -39,8 +39,8 @@ final class AcademicoRepositorio extends Repositorio
         return (bool) $this->bd->consultarValor(
             'SELECT EXISTS (
                 SELECT 1 FROM carreras c
-                  JOIN unidades_academicas ua ON ua.id = c.unidad_id AND ua.activo
-                 WHERE c.id = :id AND c.activo
+                  JOIN unidades_academicas ua ON ua.id = c.unidad_id AND ua.activo = 1
+                 WHERE c.id = :id AND c.activo = 1
              )',
             ['id' => $carreraId]
         );
@@ -51,8 +51,8 @@ final class AcademicoRepositorio extends Repositorio
         return $this->bd->consultar(
             'SELECT ua.id, ua.nombre, ua.siglas, COUNT(c.id) AS total_carreras
                FROM unidades_academicas ua
-               LEFT JOIN carreras c ON c.unidad_id = ua.id AND c.activo
-              WHERE ua.activo
+               LEFT JOIN carreras c ON c.unidad_id = ua.id AND c.activo = 1
+              WHERE ua.activo = 1
               GROUP BY ua.id, ua.nombre, ua.siglas
               ORDER BY ua.siglas'
         );
@@ -69,7 +69,7 @@ final class AcademicoRepositorio extends Repositorio
     public function primeraUnidad(bool $soloActivas): int
     {
         return (int) $this->bd->consultarValor(
-            'SELECT id FROM unidades_academicas WHERE activo OR :todas = 1 ORDER BY activo DESC, siglas LIMIT 1',
+            'SELECT id FROM unidades_academicas WHERE activo = 1 OR :todas = 1 ORDER BY activo DESC, siglas LIMIT 1',
             ['todas' => (int) !$soloActivas]
         );
     }
@@ -82,7 +82,7 @@ final class AcademicoRepositorio extends Repositorio
                     (SELECT COUNT(*) FROM perfiles_estudiante pe WHERE pe.carrera_id = c.id) AS estudiantes
                FROM carreras c
                JOIN areas_conocimiento ac ON ac.id = c.area_id
-              WHERE c.unidad_id = :unidad_id AND (c.activo OR :todas = 1)
+              WHERE c.unidad_id = :unidad_id AND (c.activo = 1 OR :todas = 1)
               ORDER BY c.activo DESC, c.nombre',
             ['unidad_id' => $unidadId, 'todas' => (int) !$soloActivas]
         );
@@ -106,7 +106,7 @@ final class AcademicoRepositorio extends Repositorio
 
         return $this->bd->consultar(
             'SELECT ua.id, ua.nombre, ua.siglas, ua.anio_fundacion, ua.ubicacion, ua.activo,
-                    COUNT(*) FILTER (WHERE c.activo) AS carreras_activas
+                    COUNT(*) FILTER (WHERE c.activo = 1) AS carreras_activas
                FROM unidades_academicas ua
                LEFT JOIN carreras c ON c.unidad_id = ua.id
               WHERE ' . implode(' AND ', $condiciones) . '
@@ -156,12 +156,12 @@ final class AcademicoRepositorio extends Repositorio
     {
         return $this->bd->consultarFila(
             "SELECT
-                (SELECT COUNT(*) FROM carreras WHERE unidad_id = :u1 AND activo) AS carreras_activas,
+                (SELECT COUNT(*) FROM carreras WHERE unidad_id = :u1 AND activo = 1) AS carreras_activas,
                 (SELECT COUNT(*) FROM carreras WHERE unidad_id = :u2) AS carreras_total,
                 (SELECT COUNT(*) FROM perfiles_estudiante WHERE unidad_id = :u3) AS estudiantes,
                 (SELECT COUNT(*) FROM vacantes
                   WHERE estado_vacante = 'ABIERTA'
-                    AND area_id IN (SELECT area_id FROM carreras WHERE unidad_id = :u4 AND activo)) AS vacantes_afines",
+                    AND area_id IN (SELECT area_id FROM carreras WHERE unidad_id = :u4 AND activo = 1)) AS vacantes_afines",
             ['u1' => $unidadId, 'u2' => $unidadId, 'u3' => $unidadId, 'u4' => $unidadId]
         ) ?? [];
     }
