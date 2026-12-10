@@ -147,26 +147,6 @@ ON CONFLICT (id) DO NOTHING;
 - **Rollback**: si el registro de un usuario falla después de subir su foto, el código elimina el archivo recién subido.
 - No se usó un trigger de base de datos para guardar la ruta automáticamente: los certificados necesitan datos del formulario (título, institución, fecha) que el bucket no conoce, y se perdería el control del rollback.
 
-### 5.3 Por qué se usa la API S3 (y no la API REST de Storage)
-
-La primera implementación subía archivos con la **API REST** de Storage usando una clave de Supabase. No funcionó, y los errores del log fueron guiando la solución:
-
-| Intento | Error en el log | Qué significaba |
-|---|---|---|
-| Clave nueva `sb_secret_...` en `apikey` | `401 No access token provided` | Storage exige un token en `Authorization` |
-| La misma clave también en `Authorization` | `401 JWT could not be decoded` | La clave nueva no es un JWT y Storage no la entiende |
-| Clave legacy `service_role` | `401 JWT failed verification` | La firma de esa clave no era válida para el proyecto |
-
-Como la API REST dependía de claves JWT, se cambió al **endpoint compatible con S3** de Supabase Storage. Este usa su propio par de credenciales (Access Key ID y Secret Access Key), pensado para uso en servidores, y no depende de las claves JWT del proyecto.
-
-`app/src/Servicios/ArchivoServicio.php` implementa las operaciones necesarias (subir, descargar y eliminar) con **cURL** y firma las peticiones con **AWS Signature V4**, sin instalar ninguna librería. La firma se verificó contra los ejemplos de la documentación de AWS.
-
-El último error que apareció fue `400 Project not specified`. La causa era la variable `SUPABASE_URL`: el servicio deduce el proyecto a partir de ella para construir la dirección `https://<ref>.storage.supabase.co/storage/v1/s3`. Si la variable está vacía, no tiene `https://` o no es la URL del proyecto, la petición no sabe a qué proyecto va.
-
-> **Lección:** ante un error de una API externa, lo primero es leer el **código y el mensaje exactos** del log. En este caso cada mensaje apuntaba a una causa distinta.
-
----
-
 ## 6. Variables de entorno (Render → *Environment*)
 
 **Nunca se suben al repositorio.** Solo se configuran en Render (y en el entorno de Apache si se prueba en la VM).
@@ -213,38 +193,3 @@ Las líneas `GET /assets/img/logo.svg ... "Render/1.0"` que aparecen en el log s
 **Datos de ejemplo antiguos:** las rutas que empiezan con `cargas/` se convierten con `UPDATE ... regexp_replace(ruta, '^cargas/', '')`, pero los archivos físicos no se migran solos. Las rutas del tipo `uploads/...` de los datos de prueba no existen en Storage, por lo que mostrarán "Documento no disponible" hasta subir un archivo real.
 
 ---
-
-## 9. Cómo diagnosticar un error: ¿código o Supabase?
-
-El log de Render (*Logs*) dice casi siempre dónde está el problema:
-
-| Lo que aparece | Dónde buscar |
-|---|---|
-| `Undefined array key "x"` | Código: la consulta no devuelve esa columna |
-| `SQLSTATE 42601` (sintaxis) | Código: SQL escrito para MySQL |
-| `42703` columna inexistente, `42P01` tabla inexistente | Esquema de Supabase |
-| `23505` duplicado, `23503` llave foránea | Datos o secuencias |
-| `P0001` | Un trigger rechazó la operación (regla de negocio esperada) |
-| `Storage S3 ... respondió 403` | Credenciales o región S3 incorrectas |
-| `Storage S3 ... respondió 400/404` | `SUPABASE_URL`, endpoint o bucket incorrectos |
-| `SUPABASE_URL no es válida` | Revisar esa variable en Render |
-| Error de conexión a la base | Variables `NEXO_DB_*` |
-
----
-
-## 10. Guía para documentar una migración (para el equipo)
-
-Al documentar un cambio de infraestructura, conviene responder siempre estas preguntas, en este orden:
-
-1. **Qué teníamos y por qué ya no sirve** (por ejemplo: el disco del contenedor es efímero).
-2. **Qué elegimos y qué alternativas se descartaron**, con la razón.
-3. **Qué cambió exactamente** en el código, la base de datos y la configuración.
-4. **Qué problemas aparecieron** y cómo se identificó la causa (guardar el mensaje de error literal ayuda mucho).
-5. **Cómo se prueba** que funciona.
-6. **Qué queda pendiente o fuera de lo verificado.**
-
-Y estas reglas prácticas:
-
-- Nunca escribir contraseñas ni claves en el README ni en el código; solo el **nombre** de la variable.
-- Anotar qué se **comprobó realmente** y qué se supone.
-- Mantener este documento actualizado cuando cambie el proceso de despliegue.
