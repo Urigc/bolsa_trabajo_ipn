@@ -80,7 +80,7 @@ parcial('inicio', [
 <?php if (isset($certificaciones[$candidato['estudiante_id']])): ?>
           <ul>
 <?php foreach ($certificaciones[$candidato['estudiante_id']] as $certificacion): ?>
-            <li><a href="<?= archivo_url($certificacion['archivo_url']) ?>"><?= e($certificacion['titulo']) ?></a>, <?= e($certificacion['institucion_emisora']) ?></li>
+            <li><a href="<?= url('certificacion.php', ['id' => $certificacion['id']]) ?>"><?= e($certificacion['titulo']) ?></a>, <?= e($certificacion['institucion_emisora']) ?></li>
 <?php endforeach; ?>
           </ul>
 <?php endif; ?>

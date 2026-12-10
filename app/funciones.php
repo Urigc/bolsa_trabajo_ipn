@@ -106,5 +106,5 @@ function valor(array $datos, string $clave): string
 
 function archivo_url(?string $ruta): string
 {
-    return $ruta === null || $ruta === '' ? '' : e(preg_match('#^https?://#i', $ruta) ? $ruta : Ruta::url($ruta));
+    return $ruta === null || $ruta === '' ? '' : e(rtrim((string) getenv('SUPABASE_URL'), '/') . '/storage/v1/object/public/' . $ruta);
 }

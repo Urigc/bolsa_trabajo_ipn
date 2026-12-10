@@ -12,13 +12,15 @@ final class ArchivoServicio
     public const IMAGENES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
     public const DOCUMENTOS = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 
-    private readonly string $directorio;
-    private readonly string $url;
+    private const RUTA = '#^(fotos|logotipos|certificaciones)/([a-f0-9]{32}\.[a-z]+)$#';
+
+    private readonly string $origen;
+    private readonly string $llave;
 
     public function __construct()
     {
-        $this->directorio = rtrim(str_replace('\\', '/', Configuracion::obtener('cargas.directorio')), '/');
-        $this->url = trim(Configuracion::obtener('cargas.url'), '/');
+        $this->origen = rtrim((string) getenv('SUPABASE_URL'), '/');
+        $this->llave = (string) getenv('SUPABASE_SECRET_KEY');
     }
 
     public function guardarImagen(array $archivo, string $carpeta): string
@@ -33,15 +35,39 @@ final class ArchivoServicio
 
     public function eliminar(?string $ruta): void
     {
-        if ($ruta === null || !str_starts_with($ruta, $this->url . '/')) {
+        if ($ruta === null || !preg_match(self::RUTA, $ruta, $partes)) {
             return;
         }
 
-        $archivo = realpath($this->directorio . '/' . substr($ruta, strlen($this->url) + 1));
-
-        if ($archivo !== false && str_starts_with(str_replace('\\', '/', $archivo), $this->directorio . '/') && is_file($archivo)) {
-            unlink($archivo);
+        try {
+            $this->solicitar('DELETE', '/object/' . $partes[1], json_encode(['prefixes' => [$partes[2]]]), 'application/json');
+        } catch (ArchivoInvalido $error) {
+            error_log($error->getMessage());
         }
+    }
+
+    public function urlFirmada(?string $ruta, int $segundos = 120): string
+    {
+        if ($ruta === null || !preg_match(self::RUTA, $ruta, $partes)) {
+            return '';
+        }
+
+        try {
+            $respuesta = $this->solicitar('POST', '/object/sign/' . $partes[1] . '/' . $partes[2], json_encode(['expiresIn' => $segundos]), 'application/json');
+        } catch (ArchivoInvalido $error) {
+            error_log($error->getMessage());
+
+            return '';
+        }
+
+        $firmada = (string) ($respuesta['signedURL'] ?? '');
+
+        return match (true) {
+            $firmada === '' => '',
+            str_starts_with($firmada, 'http') => $firmada,
+            str_starts_with($firmada, '/storage/v1') => $this->origen . $firmada,
+            default => $this->origen . '/storage/v1' . $firmada,
+        };
     }
 
     private function guardar(array $archivo, string $carpeta, array $tipos, int $maximo): string
@@ -62,18 +88,43 @@ final class ArchivoServicio
             throw new ArchivoInvalido('El tipo de archivo no está permitido. Usa ' . strtoupper(implode(', ', array_unique($tipos))) . '.');
         }
 
-        $destino = $this->directorio . '/' . $carpeta;
-
-        if (!is_dir($destino) && !mkdir($destino, 0775, true) && !is_dir($destino)) {
-            throw new ArchivoInvalido('No fue posible preparar la carpeta de archivos.');
-        }
-
         $nombre = bin2hex(random_bytes(16)) . '.' . $tipos[$tipo];
 
-        if (!move_uploaded_file($archivo['tmp_name'], $destino . '/' . $nombre)) {
+        $this->solicitar('POST', "/object/{$carpeta}/{$nombre}", (string) file_get_contents($archivo['tmp_name']), $tipo);
+
+        return $carpeta . '/' . $nombre;
+    }
+
+    private function solicitar(string $metodo, string $ruta, string $cuerpo, string $tipo): array
+    {
+        $cabeceras = ['apikey: ' . $this->llave, 'Content-Type: ' . $tipo];
+
+        if (str_starts_with($this->llave, 'eyJ')) {
+            $cabeceras[] = 'Authorization: Bearer ' . $this->llave;
+        }
+
+        $curl = curl_init($this->origen . '/storage/v1' . $ruta);
+        curl_setopt_array($curl, [
+            CURLOPT_CUSTOMREQUEST => $metodo,
+            CURLOPT_POSTFIELDS => $cuerpo,
+            CURLOPT_HTTPHEADER => $cabeceras,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+
+        $respuesta = curl_exec($curl);
+        $estado = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        $fallo = curl_error($curl);
+        curl_close($curl);
+
+        if ($respuesta === false || $estado < 200 || $estado >= 300) {
+            error_log("Storage {$metodo} {$ruta} respondió {$estado} {$fallo} " . (string) $respuesta);
+
             throw new ArchivoInvalido('No fue posible guardar el archivo.');
         }
 
-        return $this->url . '/' . $carpeta . '/' . $nombre;
+        $datos = json_decode((string) $respuesta, true);
+
+        return is_array($datos) ? $datos : [];
     }
 }

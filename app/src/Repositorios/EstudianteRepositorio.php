@@ -125,7 +125,7 @@ final class EstudianteRepositorio extends Repositorio
         [$marcadores, $parametros] = Conexion::marcadores('e', $estudianteIds);
 
         return self::agrupar($this->bd->consultar(
-            "SELECT estudiante_id, titulo, institucion_emisora, archivo_url
+            "SELECT id, estudiante_id, titulo, institucion_emisora, archivo_url
                FROM certificaciones_estudiante
               WHERE estudiante_id IN ({$marcadores})
               ORDER BY fecha_emision DESC",

@@ -75,7 +75,7 @@ parcial('inicio', [
 <?php else: ?>
           <ul>
 <?php foreach ($certificaciones as $certificacion): ?>
-            <li><strong><?= e($certificacion['titulo']) ?></strong><small><?= e($certificacion['institucion_emisora']) ?><?= $certificacion['fecha_emision'] === null ? '' : ', ' . fecha_larga($certificacion['fecha_emision']) ?></small><a href="<?= archivo_url($certificacion['archivo_url']) ?>">Ver documento</a></li>
+            <li><strong><?= e($certificacion['titulo']) ?></strong><small><?= e($certificacion['institucion_emisora']) ?><?= $certificacion['fecha_emision'] === null ? '' : ', ' . fecha_larga($certificacion['fecha_emision']) ?></small><a href="<?= url('certificacion.php', ['id' => $certificacion['id']]) ?>">Ver documento</a></li>
 <?php endforeach; ?>
           </ul>
 <?php endif; ?>

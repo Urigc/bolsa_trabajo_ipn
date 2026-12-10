@@ -11,8 +11,6 @@ return [
         'minimo_habilidades_area' => 10,
     ],
     'cargas' => [
-        'directorio' => dirname(__DIR__) . '/cargas',
-        'url' => 'cargas',
         'imagen_maxima' => 2 * 1024 * 1024,
         'documento_maximo' => 5 * 1024 * 1024,
     ],
