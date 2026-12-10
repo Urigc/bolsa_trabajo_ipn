@@ -118,7 +118,7 @@ final class Conexion
     public static function mensajeError(PDOException $error): string
     {
         $linea = strtok((string) ($error->errorInfo[2] ?? ''), "\n");
-    
+
         return $linea === false || $linea === ''
             ? 'La base de datos rechazó la operación.'
             : (string) preg_replace('/^ERROR:\s*/', '', $linea);

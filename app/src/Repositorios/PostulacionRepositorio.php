@@ -51,7 +51,7 @@ final class PostulacionRepositorio extends Repositorio
                      WHERE p.estudiante_id = :estudiante_id
                ) AS t
                {$filtro}
-              ORDER BY FIELD(t.estatus, 'ENTREVISTA', 'EN_REVISION', 'ENVIADA', 'SELECCIONADO', 'RECHAZADA', 'RETIRADA'),
+              ORDER BY array_position(ARRAY['ENTREVISTA', 'EN_REVISION', 'ENVIADA', 'SELECCIONADO', 'RECHAZADA', 'RETIRADA'], t.estatus::text),
                        t.fecha_postulacion DESC",
             $parametros
         );
@@ -61,8 +61,8 @@ final class PostulacionRepositorio extends Repositorio
     {
         return $this->bd->consultarFila(
             "SELECT COUNT(*) AS todas,
-                    COALESCE(SUM(estatus IN ('ENVIADA', 'EN_REVISION', 'ENTREVISTA')), 0) AS en_proceso,
-                    COALESCE(SUM(estatus IN ('SELECCIONADO', 'RECHAZADA', 'RETIRADA')), 0) AS finalizadas
+                    COUNT(*) FILTER (WHERE estatus IN ('ENVIADA', 'EN_REVISION', 'ENTREVISTA')) AS en_proceso,
+                    COUNT(*) FILTER (WHERE estatus IN ('SELECCIONADO', 'RECHAZADA', 'RETIRADA')) AS finalizadas
                FROM postulaciones
               WHERE estudiante_id = :id",
             ['id' => $estudianteId]
@@ -95,8 +95,8 @@ final class PostulacionRepositorio extends Repositorio
     {
         $fila = $this->bd->consultarFila(
             "SELECT COUNT(*) AS total,
-                    COALESCE(SUM(f.estatus = 'ENVIADA'), 0) AS sin_revisar,
-                    COALESCE(SUM(f.estatus = 'ENTREVISTA'), 0) AS en_entrevista,
+                    COUNT(*) FILTER (WHERE f.estatus = 'ENVIADA') AS sin_revisar,
+                    COUNT(*) FILTER (WHERE f.estatus = 'ENTREVISTA') AS en_entrevista,
                     ROUND(AVG(f.score_match)) AS afinidad_promedio
                FROM (" . ConsultasAfinidad::armar(ConsultasAfinidad::POSTULANTES_VACANTE) . ') AS f',
             ['vacante_id' => $vacanteId, 'empresa_id' => $empresaId]

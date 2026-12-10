@@ -21,7 +21,7 @@ final class VacanteRepositorio extends Repositorio
         $parametros = ['estudiante_id' => $estudianteId];
 
         if ($filtros['q'] !== '') {
-            $condiciones[] = '(f.titulo_puesto LIKE :q1 OR f.descripcion LIKE :q2 OR f.nombre_comercial LIKE :q3)';
+            $condiciones[] = '(f.titulo_puesto ILIKE :q1 OR f.descripcion ILIKE :q2 OR f.nombre_comercial ILIKE :q3)';
             $patron = self::patronBusqueda($filtros['q']);
             $parametros += ['q1' => $patron, 'q2' => $patron, 'q3' => $patron];
         }
@@ -127,7 +127,7 @@ final class VacanteRepositorio extends Repositorio
                      GROUP BY t.vacante_id
                ) AS a ON a.vacante_id = v.id
               WHERE v.empresa_id = :empresa_id {$filtro}
-              ORDER BY FIELD(v.estado_vacante, 'ABIERTA', 'PAUSADA', 'CERRADA'), v.fecha_publicacion DESC",
+              ORDER BY array_position(ARRAY['ABIERTA', 'PAUSADA', 'CERRADA'], v.estado_vacante::text), v.fecha_publicacion DESC",
             $parametros
         );
     }
@@ -211,7 +211,7 @@ final class VacanteRepositorio extends Repositorio
                 [$marcadores, $parametros] = Conexion::marcadores('h', $habilidades);
                 $bd->ejecutar(
                     "INSERT INTO vacante_habilidades (vacante_id, habilidad_id, obligatoria)
-                     SELECT :vacante_id, id, 1 FROM catalogo_habilidades WHERE activo = 1 AND id IN ({$marcadores})",
+                     SELECT CAST(:vacante_id AS integer), id, TRUE FROM catalogo_habilidades WHERE activo AND id IN ({$marcadores})",
                     ['vacante_id' => $vacanteId] + $parametros
                 );
             }
@@ -220,7 +220,7 @@ final class VacanteRepositorio extends Repositorio
                 [$marcadores, $parametros] = Conexion::marcadores('t', $tecnologias);
                 $bd->ejecutar(
                     "INSERT INTO vacante_tecnologias (vacante_id, tecnologia_id, obligatoria)
-                     SELECT :vacante_id, id, 1 FROM catalogo_tecnologias WHERE activo = 1 AND id IN ({$marcadores})",
+                     SELECT CAST(:vacante_id AS integer), id, TRUE FROM catalogo_tecnologias WHERE activo AND id IN ({$marcadores})",
                     ['vacante_id' => $vacanteId] + $parametros
                 );
             }

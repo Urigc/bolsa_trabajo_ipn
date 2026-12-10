@@ -15,8 +15,8 @@ final class EstudianteRepositorio extends Repositorio
                 (usuario_id, unidad_id, carrera_id, nombre, apellidos, fecha_nacimiento, sexo, telefono, no_boleta, semestre_actual)
              SELECT :usuario_id, c.unidad_id, c.id, :nombre, :apellidos, :fecha_nacimiento, :sexo, :telefono, :no_boleta, :semestre_actual
                FROM carreras c
-               JOIN unidades_academicas ua ON ua.id = c.unidad_id AND ua.activo = 1
-              WHERE c.id = :carrera_id AND c.activo = 1',
+               JOIN unidades_academicas ua ON ua.id = c.unidad_id AND ua.activo
+              WHERE c.id = :carrera_id AND c.activo',
             [
                 'usuario_id' => $usuarioId,
                 'nombre' => $datos['nombre'],
@@ -45,21 +45,21 @@ final class EstudianteRepositorio extends Repositorio
     {
         return $this->bd->consultarFila(
             'SELECT t.*,
-                    ROUND((t.tiene_telefono + t.tiene_boleta + t.tiene_resumen + t.tiene_foto
-                           + t.tiene_habilidades + t.tiene_tecnologias + t.tiene_certificaciones) / 7 * 100) AS completitud,
+                    ROUND(((t.tiene_telefono::int + t.tiene_boleta::int + t.tiene_resumen::int + t.tiene_foto::int
+                           + t.tiene_habilidades::int + t.tiene_tecnologias::int + t.tiene_certificaciones::int) / 7.0 * 100) AS completitud,
                     CASE
-                        WHEN t.tiene_habilidades = 0 THEN \'Agrega tus habilidades para calcular tu afinidad.\'
-                        WHEN t.tiene_tecnologias = 0 THEN \'Agrega las tecnologías que dominas para mejorar tu afinidad.\'
-                        WHEN t.tiene_resumen = 0 THEN \'Escribe un resumen profesional para presentarte con las empresas.\'
-                        WHEN t.tiene_certificaciones = 0 THEN \'Agrega una certificación para respaldar tu perfil.\'
-                        WHEN t.tiene_telefono = 0 THEN \'Agrega un teléfono de contacto.\'
-                        WHEN t.tiene_boleta = 0 THEN \'Agrega tu número de boleta.\'
-                        WHEN t.tiene_foto = 0 THEN \'Agrega una fotografía de perfil.\'
+                        WHEN NOT t.tiene_habilidades THEN \'Agrega tus habilidades para calcular tu afinidad.\'
+                        WHEN NOT t.tiene_tecnologias THEN \'Agrega las tecnologías que dominas para mejorar tu afinidad.\'
+                        WHEN NOT t.tiene_resumen THEN \'Escribe un resumen profesional para presentarte con las empresas.\'
+                        WHEN NOT t.tiene_certificaciones THEN \'Agrega una certificación para respaldar tu perfil.\'
+                        WHEN NOT t.tiene_telefono THEN \'Agrega un teléfono de contacto.\'
+                        WHEN NOT t.tiene_boleta THEN \'Agrega tu número de boleta.\'
+                        WHEN NOT t.tiene_foto THEN \'Agrega una fotografía de perfil.\'
                     END AS sugerencia
                FROM (
                     SELECT pe.id, pe.usuario_id, pe.nombre, pe.apellidos, pe.fecha_nacimiento, pe.sexo, pe.telefono,
                            pe.no_boleta, pe.semestre_actual, pe.resumen_profesional,
-                           TIMESTAMPDIFF(YEAR, pe.fecha_nacimiento, CURDATE()) AS edad,
+                           EXTRACT(YEAR FROM AGE(CURRENT_DATE, pe.fecha_nacimiento))::int AS edad,
                            u.correo, u.foto_url,
                            ua.nombre AS nombre_unidad, ua.siglas AS siglas_unidad,
                            c.nombre AS nombre_carrera, ac.nombre AS nombre_area,
@@ -154,8 +154,8 @@ final class EstudianteRepositorio extends Repositorio
     {
         return $this->bd->ejecutar(
             'INSERT INTO estudiante_habilidades (estudiante_id, habilidad_id, nivel_dominio)
-             SELECT :estudiante_id, id, :nivel FROM catalogo_habilidades WHERE id = :habilidad_id AND activo = 1
-             ON DUPLICATE KEY UPDATE nivel_dominio = VALUES(nivel_dominio)',
+            SELECT CAST(:estudiante_id AS integer), id, CAST(:nivel AS integer) FROM catalogo_habilidades WHERE id = :habilidad_id AND activo
+            ON CONFLICT (estudiante_id, habilidad_id) DO UPDATE SET nivel_dominio = EXCLUDED.nivel_dominio',
             ['estudiante_id' => $estudianteId, 'nivel' => $nivel, 'habilidad_id' => $habilidadId]
         );
     }
@@ -180,7 +180,7 @@ final class EstudianteRepositorio extends Repositorio
             [$marcadores, $parametros] = Conexion::marcadores('t', $tecnologias);
             $bd->ejecutar(
                 "INSERT INTO estudiante_tecnologias (estudiante_id, tecnologia_id)
-                 SELECT :estudiante_id, id FROM catalogo_tecnologias WHERE activo = 1 AND id IN ({$marcadores})",
+                 SELECT CAST(:estudiante_id AS integer), id FROM catalogo_tecnologias WHERE activo AND id IN ({$marcadores})",
                 ['estudiante_id' => $estudianteId] + $parametros
             );
         });

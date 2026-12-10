@@ -19,15 +19,15 @@ final class AdministracionRepositorio extends Repositorio
         $parametros = [];
 
         if ($busqueda !== '') {
-            $condiciones[] = '(em.nombre_comercial LIKE :b1 OR em.razon_social LIKE :b2 OR em.rfc LIKE :b3)';
+            $condiciones[] = '(em.nombre_comercial ILIKE :b1 OR em.razon_social ILIKE :b2 OR em.rfc ILIKE :b3)';
             $patron = self::patronBusqueda($busqueda);
             $parametros += ['b1' => $patron, 'b2' => $patron, 'b3' => $patron];
         }
 
         $condiciones[] = match ($estado) {
-            'pendientes' => 'em.validada_admin = 0',
-            'validadas' => 'em.validada_admin = 1',
-            'suspendidas' => 'u.activo = 0',
+            'pendientes' => 'NOT em.validada_admin',
+            'validadas' => 'em.validada_admin',
+            'suspendidas' => 'NOT u.activo',
             default => '1 = 1',
         };
 
@@ -47,9 +47,9 @@ final class AdministracionRepositorio extends Repositorio
     {
         return $this->bd->consultarFila(
             'SELECT COUNT(*) AS todas,
-                    COALESCE(SUM(em.validada_admin = 0), 0) AS pendientes,
-                    COALESCE(SUM(em.validada_admin = 1), 0) AS validadas,
-                    COALESCE(SUM(u.activo = 0), 0) AS suspendidas
+                    COUNT(*) FILTER (WHERE NOT em.validada_admin) AS pendientes,
+                    COUNT(*) FILTER (WHERE em.validada_admin) AS validadas,
+                    COUNT(*) FILTER (WHERE NOT u.activo) AS suspendidas
                FROM perfiles_empresa em
                JOIN usuarios u ON u.id = em.usuario_id'
         ) ?? [];
