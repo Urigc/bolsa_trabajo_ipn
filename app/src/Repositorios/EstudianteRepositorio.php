@@ -46,7 +46,7 @@ final class EstudianteRepositorio extends Repositorio
         return $this->bd->consultarFila(
             'SELECT t.*,
                     ROUND(((t.tiene_telefono::int + t.tiene_boleta::int + t.tiene_resumen::int + t.tiene_foto::int
-                           + t.tiene_habilidades::int + t.tiene_tecnologias::int + t.tiene_certificaciones::int) / 7.0 * 100) AS completitud,
+                           + t.tiene_habilidades::int + t.tiene_tecnologias::int + t.tiene_certificaciones::int) / 7.0 * 100)) AS completitud,
                     CASE
                         WHEN NOT t.tiene_habilidades THEN \'Agrega tus habilidades para calcular tu afinidad.\'
                         WHEN NOT t.tiene_tecnologias THEN \'Agrega las tecnologías que dominas para mejorar tu afinidad.\'

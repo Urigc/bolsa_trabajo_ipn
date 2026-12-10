@@ -31,9 +31,9 @@ final class EmpresaRepositorio extends Repositorio
                 (SELECT COUNT(*) FROM vacantes WHERE empresa_id = :e1 AND estado_vacante = 'ABIERTA') AS vacantes_activas,
                 (SELECT COUNT(*) FROM vacantes WHERE empresa_id = :e2 AND estado_vacante = 'PAUSADA') AS vacantes_pausadas,
                 COUNT(p.id) AS postulaciones,
-                COALESCE(SUM(p.fecha_postulacion >= NOW() - INTERVAL 7 DAY), 0) AS postulaciones_semana,
-                COALESCE(SUM(p.estatus = 'ENTREVISTA'), 0) AS en_entrevista,
-                COALESCE(SUM(p.estatus = 'ENVIADA'), 0) AS sin_revisar
+                COUNT(*) FILTER (WHERE p.fecha_postulacion >= NOW() - INTERVAL '7 days') AS postulaciones_semana,
+                COUNT(*) FILTER (WHERE p.estatus = 'ENTREVISTA') AS en_entrevista,
+                COUNT(*) FILTER (WHERE p.estatus = 'ENVIADA') AS sin_revisar
                FROM postulaciones p
                JOIN vacantes v ON v.id = p.vacante_id
               WHERE v.empresa_id = :e3 AND p.estatus <> 'RETIRADA'",
