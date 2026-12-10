@@ -20,13 +20,17 @@ $certificacion = Conexion::obtener()->consultarFila(
 $permitido = $certificacion !== null
     && ($cuenta['rol'] !== Acceso::ESTUDIANTE || (int) $cuenta['perfil_id'] === (int) $certificacion['estudiante_id']);
 
-$destino = $permitido ? (new ArchivoServicio())->urlFirmada($certificacion['archivo_url']) : '';
+$archivo = $permitido ? (new ArchivoServicio())->descargar($certificacion['archivo_url']) : null;
 
-if ($destino === '') {
+if ($archivo === null) {
     http_response_code(404);
     exit('Documento no disponible.');
 }
 
-header('Cache-Control: no-store');
-header('Location: ' . $destino, true, 302);
+header('Content-Type: ' . $archivo['tipo']);
+header('Content-Length: ' . strlen($archivo['cuerpo']));
+header('Content-Disposition: inline; filename="certificacion"');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: private, no-store');
+echo $archivo['cuerpo'];
 exit;
