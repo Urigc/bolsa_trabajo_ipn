@@ -41,6 +41,18 @@
       </figure>
     </section>
 
+    <section id="demostracion" aria-labelledby="titulo-demostracion">
+      <h2 id="titulo-demostracion">NexoTalento en funcionamiento</h2>
+      <p>Un recorrido de dos minutos y medio por la plataforma: la portada, el perfil del estudiante, el feed de vacantes ordenado por afinidad y el panel de una empresa.</p>
+      <figure>
+        <video controls preload="metadata" playsinline width="1920" height="1080" poster="<?= url('assets/video/nexotalento-demostracion.jpg') ?>">
+          <source src="<?= url('assets/video/nexotalento-demostracion.mp4') ?>" type="video/mp4">
+          <p>Tu navegador no puede reproducir el video. <a href="<?= url('assets/video/nexotalento-demostracion.mp4') ?>">Descárgalo en formato MP4</a>.</p>
+        </video>
+        <figcaption>Video demostrativo de NexoTalento, 2:29 minutos.</figcaption>
+      </figure>
+    </section>
+
     <section id="como-funciona" aria-labelledby="titulo-como">
       <h2 id="titulo-como">Así funciona para los estudiantes</h2>
       <p>Tres pasos separan tu registro de tu primera entrevista.</p>
