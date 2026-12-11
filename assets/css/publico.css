@@ -173,6 +173,7 @@
   font-size: var(--texto-mini);
 }
 
+#demostracion,
 #como-funciona,
 #unidades,
 #empresas {
@@ -181,6 +182,7 @@
   padding-block: var(--espacio-8);
 }
 
+#demostracion > p,
 #como-funciona > p,
 #unidades > p,
 #empresas > p {
@@ -188,6 +190,28 @@
   margin-top: calc(var(--espacio-4) * -1);
   color: var(--color-texto-secundario);
   font-size: 1.0625rem;
+}
+
+#demostracion figure {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+#demostracion iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radio-l);
+  background: var(--color-marino);
+  box-shadow: var(--sombra-l);
+}
+
+#demostracion figcaption {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-mini);
 }
 
 #como-funciona ol {
