@@ -10,6 +10,7 @@ $sesion = Sesion::cuenta();
       <nav aria-label="Principal">
         <ul>
           <li><a href="<?= url('index.php') ?>"<?= $actual === 'inicio' ? ' aria-current="page"' : '' ?>>Inicio</a></li>
+          <li><a href="<?= url('index.php') ?>#demostracion">Video</a></li>
 <?php if ($actual === 'inicio'): ?>
           <li><a href="#como-funciona">Cómo funciona</a></li>
 <?php endif; ?>
