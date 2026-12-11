@@ -45,11 +45,8 @@
       <h2 id="titulo-demostracion">NexoTalento en funcionamiento</h2>
       <p>Un recorrido de dos minutos y medio por la plataforma: la portada, el perfil del estudiante, el feed de vacantes ordenado por afinidad y el panel de una empresa.</p>
       <figure>
-        <video controls preload="metadata" playsinline width="1920" height="1080" poster="<?= url('assets/video/nexotalento-demostracion.jpg') ?>">
-          <source src="<?= url('assets/video/nexotalento-demostracion.mp4') ?>" type="video/mp4">
-          <p>Tu navegador no puede reproducir el video. <a href="<?= url('assets/video/nexotalento-demostracion.mp4') ?>">Descárgalo en formato MP4</a>.</p>
-        </video>
-        <figcaption>Video demostrativo de NexoTalento, 2:29 minutos.</figcaption>
+        <iframe src="https://player.vimeo.com/video/1254419798?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0" title="Video demostrativo de NexoTalento" width="1920" height="1080" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+        <figcaption>Video demostrativo de NexoTalento, 2:29 minutos. <a href="https://vimeo.com/1254419798">Verlo en Vimeo</a>.</figcaption>
       </figure>
     </section>
 
